@@ -1,20 +1,17 @@
-import { Module } from "@nestjs/common";
-import { PrismaModule } from "../prisma/prisma.module.js";
-import { PrismaTransactionsRepository } from "./infrastructure/transactions.repository.js";
-import { TransactionsRepository } from "./applications/transactions.repository.js";
-import { TransactionsResolver } from "./graphql/transactions.resolver.js";
-import { TransactionsService } from "./applications/transactions.service.js";
+import { Module } from '@nestjs/common';
+import { PrismaModule } from '../prisma/prisma.module.js';
+import { PrismaTransactionsRepository } from './infrastructure/transactions.repository.js';
+import { TransactionsResolver } from './graphql/transactions.resolver.js';
+import { TransactionsRepository } from './application/transactions.repository.js';
+import { TransactionsService } from './application/transactions.service.js';
 
 @Module({
-    imports: [PrismaModule],
-    controllers: [],
-    providers: [
-        TransactionsService,
-        TransactionsResolver,
-        {
-            provide: TransactionsRepository,
-            useClass: PrismaTransactionsRepository
-        }
-    ],
+  imports: [PrismaModule],
+  providers: [
+    { provide: TransactionsRepository, useClass: PrismaTransactionsRepository },
+    TransactionsService,
+    TransactionsResolver,
+  ],
+  exports: [TransactionsService],
 })
 export class TransactionsModule {}

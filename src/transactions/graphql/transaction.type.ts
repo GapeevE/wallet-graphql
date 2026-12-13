@@ -1,30 +1,28 @@
-import { Field, Float, GraphQLISODateTime, Int, ObjectType, registerEnumType } from "@nestjs/graphql";
-import { TransactionStatus } from "../../generated/prisma/browser.js";
+import { Field, Float, GraphQLISODateTime, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { TransactionStatus } from '../../generated/prisma/enums.js';
 
-registerEnumType(TransactionStatus, {
-    name: 'TransactionStatus'
-})
+registerEnumType(TransactionStatus, { name: 'TransactionStatus' });
 
-@ObjectType()
-export class Transaction {
-    @Field()
+@ObjectType('AccountTransaction')
+export class AccountTransactionType {
+    @Field(() => Int)
     id!: number;
 
+    @Field(() => Float)
+    amount!: number;
+
+    @Field(() => GraphQLISODateTime)
+    createdAt!: Date;
+
+    @Field(() => TransactionStatus)
+    status!: TransactionStatus;
+}
+
+@ObjectType('Transaction')
+    export class TransactionType extends AccountTransactionType {
     @Field(() => Int, { nullable: true })
     accountFromId!: number | null;
 
     @Field(() => Int, { nullable: true })
     accountToId!: number | null;
-
-    @Field(() => Float)
-    amount!: number;
-
-    @Field(() => TransactionStatus)
-    status!: TransactionStatus;
-
-    @Field(() => GraphQLISODateTime)
-    createdAt!: Date;
-
-    @Field(() => Int, { nullable: true })
-    parentId!: number | null;
 }

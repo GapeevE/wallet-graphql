@@ -1,23 +1,28 @@
-import { Args, Query, Resolver, Int } from "@nestjs/graphql";
-import { Transaction } from "./transaction.type.js";
-import { TransactionsService } from "../applications/transactions.service.js";
-import { TransactionResponseDto } from "../applications/transactions.dto.js";
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import {
+  AccountAmountInput,
+  TransferInput,
+  type TransactionRecord,
+} from '../application/transactions.dto.js';
+import { TransactionsService } from '../application/transactions.service.js';
+import { TransactionType } from './transaction.type.js';
 
-@Resolver(() => Transaction)
+@Resolver()
 export class TransactionsResolver {
-    constructor(
-        private readonly transactionsService: TransactionsService
-    ) {}
+  constructor(private readonly transactions: TransactionsService) {}
 
-    @Query(() => Transaction, { nullable: true })
-    async getTransaction(
-        @Args('id', { type: () => Int }) id: number
-    ): Promise<TransactionResponseDto | null> {
-        return this.transactionsService.findOne(id);
-    }
+  @Mutation(() => TransactionType)
+  deposit(@Args('input') input: AccountAmountInput): Promise<TransactionRecord> {
+    return this.transactions.deposit(input);
+  }
 
-    @Query(() => [Transaction])
-    async getTransactions(): Promise<TransactionResponseDto[]> {
-        return this.transactionsService.findAll();
-    }
+  @Mutation(() => TransactionType)
+  withdraw(@Args('input') input: AccountAmountInput): Promise<TransactionRecord> {
+    return this.transactions.withdraw(input);
+  }
+
+  @Mutation(() => TransactionType)
+  transfer(@Args('input') input: TransferInput): Promise<TransactionRecord> {
+    return this.transactions.transfer(input);
+  }
 }
