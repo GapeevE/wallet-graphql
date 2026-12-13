@@ -13,6 +13,6 @@ import { UsersService } from './application/users.service.js';
     UsersService,
     UsersResolver,
   ],
-  exports: [UsersService],
+  exports: [],
 })
 export class UsersModule {}

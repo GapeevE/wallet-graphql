@@ -25,7 +25,20 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
   }
 
   listForAccounts(ids: number[]): Promise<TransactionRecord[]> {
-    return this.findEntries(this.prisma, ids);
+    if (ids.length === 0) return Promise.resolve([]);
+
+    return this.prisma.transaction.findMany({
+      where: {
+        OR: [
+          { accountFromId: { in: ids } },
+          { accountToId: { in: ids } },
+        ],
+      },
+      orderBy: [
+        { createdAt: 'desc' },
+        { id: 'desc' },
+      ],
+    });
   }
 
   async listPages(
@@ -158,23 +171,6 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     ids: number[]
   ): Promise<Map<number, AccountBalance>> {
     return this.findBalances(this.prisma, ids)
-  }
-
-  private findEntries(
-    client: Pick<Prisma.TransactionClient, 'transaction'>,
-    ids: number[],
-  ): Promise<TransactionRecord[]> {
-    if (ids.length === 0) return Promise.resolve([]);
-
-    return client.transaction.findMany({
-      where: {
-        OR: [
-          { accountFromId: { in: ids } },
-          { accountToId: { in: ids } },
-        ],
-      },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    });
   }
 
   private async findBalances(

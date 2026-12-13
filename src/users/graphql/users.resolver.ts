@@ -17,11 +17,13 @@ import type {
 
 import { UsersService } from '../application/users.service.js';
 import { MonthlyStatsType, UserType } from './user.type.js';
+import { AccountsService } from '../../accounts/application/accounts.service.js';
 
 @Resolver(() => UserType)
 export class UsersResolver {
   constructor(
     private readonly users: UsersService,
+    private readonly accountsService: AccountsService
   ) {}
 
   @Query(() => UserType, { nullable: true })
@@ -37,7 +39,7 @@ export class UsersResolver {
     @Args('id', { type: () => Int, nullable: true })
     accountId?: number | null,
   ): Promise<AccountRecord[]> {
-    return this.users.getAccounts(user.id, accountId ?? undefined);
+    return this.accountsService.listForUser(user.id, accountId ?? undefined);
   }
 
   @ResolveField(() => [MonthlyStatsType])

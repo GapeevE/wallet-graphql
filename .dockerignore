@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!prisma.config.ts
+!tsconfig.json
+!tsconfig.build.json
+!nest-cli.json
+!prisma/
+!prisma/schema.prisma
+!prisma/migrations/
+!prisma/migrations/**
+!src/
+!src/**
+src/generated/prisma
+**/.env*
+**/*.tsbuildinfo

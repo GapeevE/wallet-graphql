@@ -1,3 +1,6 @@
+x-database-env: &database-env
+  DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
+
 services:
   db:
     image: postgres:19
@@ -6,18 +9,39 @@ services:
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 3s
       timeout: 5s
-      retries: 10
+      retries: 20
 
-  app:
-    build: .
-    environment:
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment: *database-env
+    restart: "no"
     depends_on:
       db:
         condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: runtime
+    scale: 2
+    environment: *database-env
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{ ping }'})}).then(r=>r.json()).then(b=>process.exit(b.data?.ping==='pong'?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 2s
+      timeout: 5s
+      retries: 6
 
   nginx:
     image: nginx:alpine
@@ -26,7 +50,8 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - app
+      app:
+        condition: service_healthy
 
 volumes:
   db-data:

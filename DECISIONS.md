@@ -22,7 +22,7 @@ handled it -->
 
 ## Balance and available
 
-Chosen: _not decided yet_
+Chosen: Calculate balances dynamically from transaction history using SQL aggregation.
 
 <!-- OWNER: which transactions count towards balance and towards available
 (statuses, holds, parent_id), with an example from the data -->
@@ -30,7 +30,7 @@ Chosen: _not decided yet_
 
 ## Monthly stats
 
-Chosen: _not decided yet_
+Chosen: UTC calendar months, completed transactions only, grouped by month and currency.
 
 <!-- OWNER: how months are cut (time zone), what counts as income and
 expense (own-account transfers, refunds, chargebacks), and what you do about
@@ -39,7 +39,7 @@ accounts in different currencies -->
 
 ## Mutations and concurrency
 
-Chosen: _not decided yet_
+Chosen: PostgreSQL transactions with SERIALIZABLE isolation and bounded retries.
 
 <!-- OWNER: what stops two concurrent withdrawals or transfers from
 overdrawing an account when the app runs in two replicas -->
@@ -47,7 +47,7 @@ overdrawing an account when the app runs in two replicas -->
 
 ## Nested data in GraphQL
 
-Chosen: _not decided yet_
+Chosen: Lazy field resolution with request-scoped DataLoaders and batched SQL queries.
 
 <!-- OWNER: how user -> accounts -> transactions / monthlyStats are loaded,
 and what queries hit the database for the README query (without
@@ -56,7 +56,7 @@ transactions) -->
 
 ## Database initialization
 
-Chosen: _not decided yet_
+Chosen: Versioned Prisma migrations applied explicitly through a single migration command.
 
 <!-- OWNER: how and where migrations run, what happens when two replicas
 start at the same time, and how you would make them run exactly once -->
@@ -64,7 +64,8 @@ start at the same time, and how you would make them run exactly once -->
 
 ## Dockerfile
 
-Chosen: _not decided yet_
+Chosen: A multi-stage Docker build based on Node.js 24 Bookworm Slim,
+with separate migration and application images.
 
 <!-- OWNER: what ends up in the final image and why; its size and start
 time -->
@@ -72,7 +73,7 @@ time -->
 
 ## Template conventions
 
-Chosen: _not decided yet_
+Chosen: Dont use conventions
 
 <!-- OWNER: which conventions from .claude/skills you kept, changed or
 removed, and why -->
@@ -80,7 +81,7 @@ removed, and why -->
 
 ## What I delegated
 
-Chosen: _not decided yet_
+Chosen: Code review
 
 <!-- OWNER: what you wrote or decided yourself, what you delegated to a
 tool, and how you checked the result -->

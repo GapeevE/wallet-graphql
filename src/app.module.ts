@@ -13,9 +13,9 @@ import { TransactionsModule } from './transactions/transactions.module.js';
       driver: ApolloDriver,
       autoSchemaFile: true,
       playground: false,
+      introspection: true,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
     }),
-    PrismaModule,
     UsersModule,
     TransactionsModule
   ],

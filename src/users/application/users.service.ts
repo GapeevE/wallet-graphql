@@ -1,6 +1,4 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import type { AccountRecord } from '../../accounts/application/accounts.dto.js';
-import { AccountsService } from '../../accounts/application/accounts.service.js';
 import type { MonthlyStatsView, UserRecord } from './users.dto.js';
 import { UsersRepository } from './users.repository.js';
 
@@ -8,7 +6,6 @@ import { UsersRepository } from './users.repository.js';
 export class UsersService {
   constructor(
     private readonly repository: UsersRepository,
-    private readonly accounts: AccountsService,
   ) {}
 
   async findByName(name: string): Promise<UserRecord | null> {
@@ -23,16 +20,9 @@ export class UsersService {
     return user;
   }
 
-  getAccounts(
-    userId: number,
-    accountId?: number,
-  ): Promise<AccountRecord[]> {
-    return this.accounts.listForUser(userId, accountId);
-  }
-
   getMonthlyStats(
-    userId: number
+    userId: number,
   ): Promise<MonthlyStatsView[]> {
-    return this.repository.getMonthlyStats(userId)
+    return this.repository.getMonthlyStats(userId);
   }
 }

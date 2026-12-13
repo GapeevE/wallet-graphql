@@ -6,15 +6,11 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-
 import { AccountType } from './account.type.js';
 import { AccountTransactionsLoader } from './transaction.loader.js';
 import { AccountBalanceLoader } from './balance.loader.js';
 import { TransactionPageLoader } from './page.loader.js';
-
 import type { AccountRecord } from '../application/accounts.dto.js';
-import type { TransactionRecord } from '../../transactions/application/transactions.dto.js';
-
 import {
   AccountTransactionType,
   MAX_PAGE_SIZE,
@@ -26,6 +22,7 @@ import {
   decodeTransactionCursor,
   encodeTransactionCursor,
 } from '../../transactions/graphql/transaction.cursor.js';
+import { toAccountTransaction } from '../../transactions/graphql/transaction.mapper.js';
 
 @Resolver(() => AccountType)
 export class AccountsResolver {
@@ -36,10 +33,11 @@ export class AccountsResolver {
   ) {}
 
   @ResolveField(() => [AccountTransactionType])
-  transactions(
+  async transactions(
     @Parent() account: AccountRecord,
-  ): Promise<TransactionRecord[]> {
-    return this.transactionsLoader.load(account.id);
+  ): Promise<AccountTransactionType[]> {
+    const transactions = await this.transactionsLoader.load(account.id);
+    return transactions.map(t => toAccountTransaction(t, account.id))
   }
 
   @ResolveField(() => TransactionPageType)
@@ -68,7 +66,7 @@ export class AccountsResolver {
     const last = page.nodes.at(-1);
 
     return {
-      nodes: page.nodes,
+      nodes: page.nodes.map(t => toAccountTransaction(t, account.id)),
       pageInfo: {
         hasNextPage: page.hasNextPage,
         endCursor: last
