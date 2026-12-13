@@ -43,3 +43,19 @@ export type NewTransaction = Pick<
     TransactionRecord,
     'accountFromId' | 'accountToId' | 'amount' | 'createdAt'
 >;
+
+export interface TransactionPosition {
+  createdAt: Date;
+  id: number;
+}
+
+export interface TransactionPageRequest {
+  accountId: number;
+  first: number;
+  after: TransactionPosition | null;
+}
+
+export interface TransactionPage {
+  nodes: TransactionRecord[];
+  hasNextPage: boolean;
+}

@@ -1,5 +1,5 @@
 import type { AccountRecord, AccountBalance } from '../../accounts/application/accounts.dto.js';
-import type { NewTransaction, TransactionRecord } from './transactions.dto.js';
+import type { NewTransaction, TransactionPage, TransactionPageRequest, TransactionRecord } from './transactions.dto.js';
 
 export interface TransactionWriter {
   findAccounts(ids: number[]): Promise<AccountRecord[]>;
@@ -19,4 +19,8 @@ export abstract class TransactionsRepository {
   abstract write(
     operation: (writer: TransactionWriter) => Promise<TransactionRecord>,
   ): Promise<TransactionRecord>;
+
+  abstract listPages(
+    request: readonly TransactionPageRequest[],
+  ): Promise<TransactionPage[]>
 }

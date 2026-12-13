@@ -1,5 +1,5 @@
 import { Field, Float, Int, ObjectType } from '@nestjs/graphql';
-import { AccountTransactionType } from '../../transactions/graphql/transaction.type.js';
+import { AccountTransactionType, TransactionPageType } from '../../transactions/graphql/transaction.type.js';
 
 @ObjectType('Account')
 export class AccountType {
@@ -17,4 +17,7 @@ export class AccountType {
 
     @Field(() => [AccountTransactionType])
     transactions!: AccountTransactionType[];
+
+    @Field(() => TransactionPageType)
+    transactionsPage!: TransactionPageType;
 }

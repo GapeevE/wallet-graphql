@@ -7,6 +7,7 @@ import { TransactionsModule } from '../transactions/transactions.module.js';
 import { AccountsResolver } from './graphql/accounts.resolver.js';
 import { AccountTransactionsLoader } from './graphql/transaction.loader.js';
 import { AccountBalanceLoader } from './graphql/balance.loader.js';
+import { TransactionPageLoader } from './graphql/page.loader.js';
 
 @Module({
   imports: [PrismaModule, TransactionsModule],
@@ -15,7 +16,8 @@ import { AccountBalanceLoader } from './graphql/balance.loader.js';
     AccountsService,
     AccountsResolver,
     AccountTransactionsLoader,
-    AccountBalanceLoader
+    AccountBalanceLoader,
+    TransactionPageLoader
   ],
   exports: [AccountsService],
 })

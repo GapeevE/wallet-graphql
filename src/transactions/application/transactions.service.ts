@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { AccountAmountInput, TransactionRecord, TransferInput } from './transactions.dto.js';
+import type { AccountAmountInput, TransactionPage, TransactionPageRequest, TransactionRecord, TransferInput } from './transactions.dto.js';
 import { TransactionsRepository } from './transactions.repository.js';
 import type { AccountBalance } from '../../accounts/application/accounts.dto.js';
 
@@ -28,6 +28,12 @@ export class TransactionsService {
 
   transfer({ fromAccountId, toAccountId, amount }: TransferInput): Promise<TransactionRecord> {
     return this.move(fromAccountId, toAccountId, amount);
+  }
+
+  listPages(
+    requests: readonly TransactionPageRequest[],
+  ): Promise<TransactionPage[]> {
+    return this.repository.listPages(requests);
   }
 
   private async move(

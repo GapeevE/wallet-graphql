@@ -1,7 +1,9 @@
-import { Field, Float, GraphQLISODateTime, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
-import { TransactionStatus } from '../../generated/prisma/enums.js';
+import { ArgsType, Field, Float, GraphQLISODateTime, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { TransactionStatus } from '../application/transactions.dto.js';
 
 registerEnumType(TransactionStatus, { name: 'TransactionStatus' });
+export const DEFAULT_PAGE_SIZE = 20;
+export const MAX_PAGE_SIZE = 100;
 
 @ObjectType('AccountTransaction')
 export class AccountTransactionType {
@@ -19,10 +21,37 @@ export class AccountTransactionType {
 }
 
 @ObjectType('Transaction')
-    export class TransactionType extends AccountTransactionType {
+export class TransactionType extends AccountTransactionType {
     @Field(() => Int, { nullable: true })
     accountFromId!: number | null;
 
     @Field(() => Int, { nullable: true })
     accountToId!: number | null;
+}
+
+@ArgsType()
+export class TransactionPageArgs {
+    @Field(() => Int, { defaultValue: DEFAULT_PAGE_SIZE })
+    first!: number;
+
+    @Field(() => String, { nullable: true })
+    after?: string | null;
+}
+
+@ObjectType('PageInfo')
+export class PageInfoType {
+    @Field(() => Boolean)
+    hasNextPage!: boolean;
+
+    @Field(() => String, { nullable: true })
+    endCursor!: string | null;
+}
+
+@ObjectType('TransactionPage')
+export class TransactionPageType {
+    @Field(() => [AccountTransactionType])
+    nodes!: AccountTransactionType[];
+
+    @Field(() => PageInfoType)
+    pageInfo!: PageInfoType;
 }

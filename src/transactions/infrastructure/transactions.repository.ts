@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { Prisma, TransactionStatus } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import type { TransactionRecord } from '../application/transactions.dto.js';
+import type { TransactionPage, TransactionPageRequest, TransactionRecord } from '../application/transactions.dto.js';
 import {
   TransactionsRepository,
   type TransactionWriter,
@@ -14,6 +14,10 @@ interface AccountBalanceRow extends AccountBalance {
   accountId: number;
 }
 
+interface TransactionPageRow extends TransactionRecord {
+  requestIndex: number;
+}
+
 @Injectable()
 export class PrismaTransactionsRepository extends TransactionsRepository {
   constructor(private readonly prisma: PrismaService) {
@@ -22,6 +26,89 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
 
   listForAccounts(ids: number[]): Promise<TransactionRecord[]> {
     return this.findEntries(this.prisma, ids);
+  }
+
+  async listPages(
+    requests: readonly TransactionPageRequest[],
+  ): Promise<TransactionPage[]> {
+    if (requests.length === 0) return [];
+
+    const values = requests.map((request, index) => Prisma.sql`(
+      ${index}::int,
+      ${request.accountId}::int,
+      ${request.first}::int,
+      ${request.after?.createdAt ?? null}::timestamptz,
+      ${request.after?.id ?? null}::int
+    )`);
+
+    const rows = await this.prisma.$queryRaw<TransactionPageRow[]>`
+      WITH requests(
+        request_index,
+        account_id,
+        page_size,
+        cursor_date,
+        cursor_id
+      ) AS (
+        VALUES ${Prisma.join(values)}
+      )
+
+      SELECT
+        r.request_index AS "requestIndex",
+        page.id,
+        page.account_from AS "accountFromId",
+        page.account_to AS "accountToId",
+        page.amount,
+        page.status,
+        page.parent_id AS "parentId",
+        page.created_at AS "createdAt"
+
+      FROM requests AS r
+
+      CROSS JOIN LATERAL (
+        SELECT
+          t.id,
+          t.account_from,
+          t.account_to,
+          t.amount,
+          t.status,
+          t.parent_id,
+          t.created_at
+
+        FROM transactions AS t
+
+        WHERE (
+          t.account_from = r.account_id
+          OR t.account_to = r.account_id
+        )
+        AND (
+          r.cursor_date IS NULL
+          OR (t.created_at, t.id) < (r.cursor_date, r.cursor_id)
+        )
+
+        ORDER BY t.created_at DESC, t.id DESC
+        LIMIT r.page_size + 1
+      ) AS page
+
+      ORDER BY
+        r.request_index ASC,
+        page.created_at DESC,
+        page.id DESC
+    `;
+
+    const groups: TransactionRecord[][] = requests.map(() => []);
+
+    for (const { requestIndex, ...transaction } of rows) {
+      groups[requestIndex].push(transaction);
+    }
+
+    return requests.map(({ first }, index) => {
+      const entries = groups[index];
+
+      return {
+        nodes: entries.slice(0, first),
+        hasNextPage: entries.length > first,
+      };
+    });
   }
 
   async write(

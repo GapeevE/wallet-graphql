@@ -9,11 +9,22 @@ export class PrismaAccountsRepository extends AccountsRepository {
     super();
   }
 
-  listForUser(userId: number): Promise<AccountRecord[]> {
+  listForUser(
+    userId: number,
+    accountId?: number,
+  ): Promise<AccountRecord[]> {
     return this.prisma.account.findMany({
-      where: { userId },
-      select: { id: true, currency: true },
-      orderBy: { id: 'asc' },
+      where: {
+        userId,
+        ...(accountId !== undefined && { id: accountId }),
+      },
+      select: {
+        id: true,
+        currency: true,
+      },
+      orderBy: {
+        id: 'asc',
+      },
     });
   }
 }

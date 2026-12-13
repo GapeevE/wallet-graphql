@@ -21,8 +21,11 @@ export class UsersService {
     return user;
   }
 
-  getAccounts(userId: number): Promise<AccountRecord[]> {
-    return this.accounts.listForUser(userId)
+  getAccounts(
+    userId: number,
+    accountId?: number,
+  ): Promise<AccountRecord[]> {
+    return this.accounts.listForUser(userId, accountId);
   }
 
   getMonthlyStats(
