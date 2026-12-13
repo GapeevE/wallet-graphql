@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { AccountAmountInput, TransactionPage, TransactionPageRequest, TransactionRecord, TransferInput } from './transactions.dto.js';
+import type { AccountAmountCommand, TransactionPage, TransactionPageRequest, TransactionRecord, TransferCommand } from './transactions.dto.js';
 import { TransactionsRepository } from './transactions.repository.js';
 import type { AccountBalance } from '../../accounts/application/accounts.dto.js';
 
@@ -18,15 +18,15 @@ export class TransactionsService {
     return this.repository.listForAccounts(ids);
   }
 
-  deposit({ accountId, amount }: AccountAmountInput): Promise<TransactionRecord> {
+  deposit({ accountId, amount }: AccountAmountCommand): Promise<TransactionRecord> {
     return this.move(null, accountId, amount);
   }
 
-  withdraw({ accountId, amount }: AccountAmountInput): Promise<TransactionRecord> {
+  withdraw({ accountId, amount }: AccountAmountCommand): Promise<TransactionRecord> {
     return this.move(accountId, null, amount);
   }
 
-  transfer({ fromAccountId, toAccountId, amount }: TransferInput): Promise<TransactionRecord> {
+  transfer({ fromAccountId, toAccountId, amount }: TransferCommand): Promise<TransactionRecord> {
     return this.move(fromAccountId, toAccountId, amount);
   }
 
@@ -34,6 +34,12 @@ export class TransactionsService {
     requests: readonly TransactionPageRequest[],
   ): Promise<TransactionPage[]> {
     return this.repository.listPages(requests);
+  }
+
+  getBalances(
+    ids: number[],
+  ): Promise<Map<number, AccountBalance>> {
+    return this.repository.getBalances(ids);
   }
 
   private async move(
@@ -66,11 +72,5 @@ export class TransactionsService {
 
       return writer.createCompleted({ accountFromId, accountToId, amount, createdAt: new Date() });
     });
-  }
-
-  getBalances(
-    ids: number[],
-  ): Promise<Map<number, AccountBalance>> {
-    return this.repository.getBalances(ids);
   }
 }

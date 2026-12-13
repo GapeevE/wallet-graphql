@@ -1,5 +1,3 @@
-import { Field, Float, InputType, Int } from '@nestjs/graphql';
-
 export const TransactionStatus = {
   HELD: 'HELD',
   COMPLETED: 'COMPLETED',
@@ -7,27 +5,6 @@ export const TransactionStatus = {
 } as const;
 
 export type TransactionStatus = (typeof TransactionStatus)[keyof typeof TransactionStatus];
-
-@InputType()
-export class AccountAmountInput {
-    @Field(() => Int)
-    accountId!: number;
-
-    @Field(() => Float)
-    amount!: number;
-}
-
-@InputType()
-export class TransferInput {
-    @Field(() => Int)
-    fromAccountId!: number;
-
-    @Field(() => Int)
-    toAccountId!: number;
-
-    @Field(() => Float)
-    amount!: number;
-}
 
 export interface TransactionRecord {
     id: number;
@@ -58,4 +35,15 @@ export interface TransactionPageRequest {
 export interface TransactionPage {
   nodes: TransactionRecord[];
   hasNextPage: boolean;
+}
+
+export interface AccountAmountCommand {
+  accountId: number;
+  amount: number;
+}
+
+export interface TransferCommand {
+  fromAccountId: number;
+  toAccountId: number;
+  amount: number;
 }

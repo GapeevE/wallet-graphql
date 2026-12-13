@@ -1,11 +1,13 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import type {
+  TransactionRecord,
+} from '../application/transactions.dto.js';
 import {
   AccountAmountInput,
   TransferInput,
-  type TransactionRecord,
-} from '../application/transactions.dto.js';
+  TransactionType
+} from './transaction.type.js';
 import { TransactionsService } from '../application/transactions.service.js';
-import { TransactionType } from './transaction.type.js';
 
 @Resolver()
 export class TransactionsResolver {

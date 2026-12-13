@@ -15,7 +15,6 @@ import type {
   UserRecord,
 } from '../application/users.dto.js';
 
-import { UserByNameArgs } from '../application/users.dto.js';
 import { UsersService } from '../application/users.service.js';
 import { MonthlyStatsType, UserType } from './user.type.js';
 
@@ -26,8 +25,10 @@ export class UsersResolver {
   ) {}
 
   @Query(() => UserType, { nullable: true })
-  user(@Args() args: UserByNameArgs): Promise<UserRecord | null> {
-    return this.users.findByName(args);
+  user(
+    @Args('name', { type: () => String }) name: string,
+  ): Promise<UserRecord | null> {
+    return this.users.findByName(name);
   }
 
   @ResolveField(() => [AccountType])

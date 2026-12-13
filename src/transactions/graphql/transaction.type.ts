@@ -1,5 +1,5 @@
-import { ArgsType, Field, Float, GraphQLISODateTime, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
-import { TransactionStatus } from '../application/transactions.dto.js';
+import { ArgsType, Field, Float, GraphQLISODateTime, InputType, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { AccountAmountCommand, TransactionStatus, TransferCommand } from '../application/transactions.dto.js';
 
 registerEnumType(TransactionStatus, { name: 'TransactionStatus' });
 export const DEFAULT_PAGE_SIZE = 20;
@@ -54,4 +54,25 @@ export class TransactionPageType {
 
     @Field(() => PageInfoType)
     pageInfo!: PageInfoType;
+}
+
+@InputType()
+export class AccountAmountInput implements AccountAmountCommand {
+    @Field(() => Int)
+    accountId!: number;
+
+    @Field(() => Float)
+    amount!: number;
+}
+
+@InputType()
+export class TransferInput implements TransferCommand {
+    @Field(() => Int)
+    fromAccountId!: number;
+
+    @Field(() => Int)
+    toAccountId!: number;
+
+    @Field(() => Float)
+    amount!: number;
 }
