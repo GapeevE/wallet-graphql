@@ -56,7 +56,7 @@ transactions) -->
 
 ## Database initialization
 
-Chosen: Versioned Prisma migrations applied explicitly through a single migration command.
+Chosen: A dedicated one-shot migration container managed by Docker Compose.
 
 <!-- OWNER: how and where migrations run, what happens when two replicas
 start at the same time, and how you would make them run exactly once -->
