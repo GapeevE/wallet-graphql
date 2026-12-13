@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -12,6 +13,7 @@ model User {
   name     String
   accounts Account[]
 
+  @@index([name], map: "users_name_idx")
   @@map("users")
 }
 
@@ -23,6 +25,7 @@ model Account {
   outgoing Transaction[] @relation("from")
   incoming Transaction[] @relation("to")
 
+  @@index([userId, id], map: "accounts_user_id_idx")
   @@map("accounts")
 }
 
@@ -39,6 +42,9 @@ model Transaction {
   parent        Transaction?      @relation("parent", fields: [parentId], references: [id])
   children      Transaction[]     @relation("parent")
 
+  @@index([accountFromId, createdAt(sort: Desc), id(sort: Desc)], map: "transactions_from_history_idx")
+  @@index([accountToId, createdAt(sort: Desc), id(sort: Desc)], map: "transactions_to_history_idx")
+  @@index([parentId, accountFromId], where: { parentId: { not: null } }, map: "transactions_parent_lookup_idx")
   @@map("transactions")
 }
 
